@@ -1,29 +1,14 @@
 # AGENTS.md — pf-sheets
 
-Google Apps Script (bound to a Google Sheet) source, versioned in Git and deployed via
-`clasp`. Not a FastAPI microservice — this is glue code that syncs
-[`pf-svc-reference`](https://github.com/mrturo-pf/pf-svc-reference) exchange-rate data into a spreadsheet.
+Ecosystem rules are defined once in the root
+[`AGENTS.md`](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md); this file adds
+only what is specific to `pf-sheets`.
 
 ## Scope
 
-This file governs implementation, testing, documentation, and operations inside
-`pf-sheets`. Ecosystem ownership boundaries and cross-repository coordination are defined
-in the root [`AGENTS.md`](../../AGENTS.md). This file owns the Apps Script-specific details.
-
-## Repository contribution workflow
-
-Work on a dedicated branch and submit every change through a pull request targeting
-`main`. Direct pushes, force-pushes, and deletion of `main` are blocked. This
-single-maintainer repository does not currently require an additional approval,
-but all review conversations must be resolved before merge. Run the documented
-test and lint checks before merging; a merge to `main` is the release input for
-the Apps Script deployment workflow.
-
-
-Replaces the previous workflow (editing directly in script.google.com) with: develop
-locally → push via CI on merge to `main`. The result stays a macro the user runs
-manually from the Sheet's custom menu — only the development/deploy model changes, not
-the execution model.
+Google Apps Script (bound to a Google Sheet) source, versioned in Git and deployed via
+`clasp`. Not a FastAPI microservice — this is glue code that syncs
+[`pf-svc-reference`](https://github.com/mrturo-pf/pf-svc-reference) exchange-rate data into a spreadsheet.
 
 ## Architecture
 
@@ -47,7 +32,7 @@ src/
   boundary. Filenames stay unique via their relative path (`domain/index`,
   `infrastructure/index`, ...), so no collisions.
 
-### Dual-environment export guard
+#### Dual-environment export guard
 
 Files under `src/` are pushed as-is into Apps Script by `clasp`, which has no
 `module`/`require`. Every file that needs to export something for Jest must guard it:
@@ -62,7 +47,7 @@ if (typeof module !== "undefined") {
 reference), so this line is a safe no-op inside the real Apps Script runtime and a
 normal CommonJS export inside Node/Jest.
 
-## Multi-target deploy (scaling to N documents)
+### Multi-target deploy (scaling to N documents)
 
 This repo can push the *same* `src/` tree to more than one Apps Script project (one per
 Google Sheet) without duplicating code — see
@@ -77,22 +62,7 @@ for the full model. In short:
 - Adding a document is pure config: new bound script → new `scriptId` → new
   `clasp-targets/*.clasp.json` entry + `targets.json` entry. No code changes.
 
-## Language policy
-
-Follow the root [language rule](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#shared-rules): English for code, identifiers, comments,
-and documentation (this repository has no regulatory data of its own).
-
-## Code style
-
-- ESLint flat config (`eslint.config.js`) — plain JS (ES2021), no TypeScript build step
-  (YAGNI — the script is simple enough that a transpilation step isn't worth the
-  pipeline complexity yet).
-- JSDoc-style block comments required for every exported function.
-- Keep using `console.*` for diagnostics (goes to Cloud Logging in Apps Script, same as
-  the legacy script); summarize user-facing outcomes via
-  `SpreadsheetApp.getActiveSpreadsheet().toast(...)`.
-
-## Design principles
+### Design principles
 
 - Apply DRY, SOLID, Clean Code — avoid god functions; the original macro was a single
   ~250-line function and was split into small, focused, pure pieces during migration.
@@ -108,35 +78,48 @@ and documentation (this repository has no regulatory data of its own).
   standard ephemeral GitHub Actions job already covered by the ecosystem's existing
   usage. See [`docs/ci.md`](docs/ci.md).
 
-## Test-driven development
+## Invariants
 
-Use TDD for behavioral changes. Develop domain and infrastructure behavior with test-first Jest tests, using Outside-In or ATDD when a feature changes an observable macro or HTTP contract. Use BDD Given/When/Then scenarios only when they improve communication of business behavior.
-
-Keep domain tests pure, infrastructure tests focused on injected fakes, and interface validation as smoke tests or real Apps Script execution where bare Apps Script globals are required. Documentation-only, formatting-only, and mechanical refactor changes do not require new tests but must run applicable checks.
-
-## CLI policy
+### CLI policy
 
 Do not implement, add, restore, or expand any product-facing CLI command in `pf-sheets`. Existing development, deployment, and automation commands such as `make`, `clasp`, and repository scripts may still be used unless explicitly prohibited. Use the supported Apps Script interfaces and existing automation instead. Any exception requires explicit user approval first.
 
+## Contracts
 
-Before any `gh` command, including read-only ones, clear HTTP(S) proxy environment
-variables in the same shell (`unset HTTP_PROXY HTTPS_PROXY ALL_PROXY NO_PROXY http_proxy https_proxy all_proxy no_proxy`).
-See the root [GitHub and network operations](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#github-and-network-operations) rules.
-
+### Documentation and Postman collection must track reality
 
 - [`docs/api.md`](docs/api.md) must describe the real behavior of the
   `GET_CLP`/`GET_CLP_RANGE` Apps Script Web App HTTP endpoints (`doGet`/`doPost` in
   `src/interfaces/webapp.js`) — any change to query params, response shape, or error
   strings requires updating `docs/api.md` in the **same change**, not "later".
-- These endpoints are also mirrored in the shared Postman collection at the ecosystem
-  root: `pf-base/postman/pf-ecosystem.postman_collection.json` (the
-  `pf_sheets_webapp_url`/`pf_sheets_api_key` collection variables — pf-sheets has no
-  local/gcp environment split, one Web App deployment covers both). Update that
-  collection too in the same change when practical — see `pf-base/postman/README.md`
-  for the sync mechanics and `pf-base/AGENTS.md` for the ecosystem-wide version of
-  this rule.
+- These endpoints are also mirrored in the shared Postman collection in the
+  [`pf-postman`](https://github.com/mrturo-pf/pf-postman) repository
+  (`pf-ecosystem.postman_collection.json`, collection variables `pf_sheets_webapp_url` and
+  `pf_sheets_api_key`; one Web App deployment covers both environments). Update it in a matching
+  `pf-postman` pull request; see the root
+  [documentation contracts](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#documentation-contracts).
 
-## Development commands
+### Database
+
+None — this repo has no database of its own. It calls `pf-svc-reference` over HTTP
+(`POST /exports/financial-data`) and writes only to the Google Sheet grid (`VALUES` tab).
+`pf-db` remains the schema and migration owner for the underlying exchange-rate and
+economic-index data; `pf-svc-reference` owns the corresponding application domain and HTTP API
+(see [`pf-db`](https://github.com/mrturo-pf/pf-db) for the real source of truth).
+
+## Development
+
+### Code style
+
+- ESLint flat config (`eslint.config.js`) — plain JS (ES2021), no TypeScript build step
+  (YAGNI — the script is simple enough that a transpilation step isn't worth the
+  pipeline complexity yet).
+- JSDoc-style block comments required for every exported function.
+- Keep using `console.*` for diagnostics (goes to Cloud Logging in Apps Script, same as
+  the legacy script); summarize user-facing outcomes via
+  `SpreadsheetApp.getActiveSpreadsheet().toast(...)`.
+
+### Development commands
 
 See [`docs/development.md`](docs/development.md) for the full workflow. Quick reference:
 
@@ -146,7 +129,36 @@ make check                       # lint + test
 make push ALIAS=exchange-rates   # manual push to one target (normally CI does this)
 ```
 
-## CI/CD pipeline
+## Validation
+
+### Test-driven development
+
+Use TDD for behavioral changes. Develop domain and infrastructure behavior with test-first Jest tests, using Outside-In or ATDD when a feature changes an observable macro or HTTP contract. Use BDD Given/When/Then scenarios only when they improve communication of business behavior.
+
+Keep domain tests pure, infrastructure tests focused on injected fakes, and interface validation as smoke tests or real Apps Script execution where bare Apps Script globals are required. Documentation-only, formatting-only, and mechanical refactor changes do not require new tests but must run applicable checks.
+
+## Workflow
+
+### Repository contribution workflow
+
+Work on a dedicated branch and submit every change through a pull request targeting
+`main`. Direct pushes, force-pushes, and deletion of `main` are blocked. This
+single-maintainer repository does not currently require an additional approval,
+but all review conversations must be resolved before merge. Run the documented
+test and lint checks before merging; a merge to `main` is the release input for
+the Apps Script deployment workflow.
+
+Replaces the previous workflow (editing directly in script.google.com) with: develop
+locally → push via CI on merge to `main`. The result stays a macro the user runs
+manually from the Sheet's custom menu — only the development/deploy model changes, not
+the execution model.
+
+### Language policy
+
+Follow the root [language rule](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#shared-rules): English for code, identifiers, comments,
+and documentation (this repository has no regulatory data of its own).
+
+### CI/CD pipeline
 
 See [`docs/ci.md`](docs/ci.md) for the complete guide: pipeline jobs, the `clasp`
 non-interactive auth mechanism (OAuth "Desktop app" + refresh token, same pattern as
@@ -166,16 +178,8 @@ Quick reference:
 - **Auth secret:** `CLASP_CREDENTIALS` (a `.clasprc.json` generated once via
   `clasp login --creds`, never regenerated per push).
 
-## Versioning and operations
+### Versioning and operations
 
 Follow the root [shared rules](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#shared-rules) (SemVer, English Conventional Commits, no
 autonomous commit/push/PR/issue) and [GitHub and network operations](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#github-and-network-operations)
 (post-push monitoring and network resilience).
-
-## Database
-
-None — this repo has no database of its own. It calls `pf-svc-reference` over HTTP
-(`POST /exports/financial-data`) and writes only to the Google Sheet grid (`VALUES` tab).
-`pf-db` remains the schema and migration owner for the underlying exchange-rate and
-economic-index data; `pf-svc-reference` owns the corresponding application domain and HTTP API
-(see [`pf-db`](https://github.com/mrturo-pf/pf-db) for the real source of truth).
