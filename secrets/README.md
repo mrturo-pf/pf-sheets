@@ -16,7 +16,7 @@ convention — don't duplicate them here:
 - A synced backup copy lives at the **ecosystem root**,
   `../../../secrets/pf-sheets/clasprc.json`, alongside the OAuth Desktop
   Client ID JSON (`client_secret_*.json`). See
-  [`../../../secrets/README.md`](../../../secrets/README.md) and
+  [`../../../secrets/README.md`](https://github.com/mrturo-pf/pf-base/blob/main/secrets/README.md) and
   [`../docs/ci.md`](../docs/ci.md) for the full setup/rotation flow.
 
 This local folder is only for anything narrower and disposable that doesn't
