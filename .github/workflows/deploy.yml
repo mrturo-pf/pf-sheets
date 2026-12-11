@@ -45,12 +45,8 @@ on:
 permissions:
   contents: read
 
-# GitHub-hosted runners (ubuntu-latest) are public and cannot reach
-# Corporative's internal Artifactory npm mirror configured in .npmrc for local
-# VPN-bound development (npm.ci.artifacts.corporative.com). Override the
-# registry to the public npm registry for every job so `npm ci` actually
-# installs packages here instead of hanging until npm gives up, silently
-# leaving node_modules incomplete (surfaced as "eslint: not found").
+# Pin the public npm registry for every job so a developer's local, untracked
+# .npmrc (for example, a network-specific mirror) can never affect CI installs.
 env:
   NPM_CONFIG_REGISTRY: https://registry.npmjs.org
 
