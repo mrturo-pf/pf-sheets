@@ -12,3 +12,6 @@ node_modules/
 
 # Test/coverage output
 coverage/
+
+# Local npm registry configuration (network-specific; keep out of version control)
+.npmrc
