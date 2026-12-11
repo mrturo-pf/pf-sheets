@@ -79,10 +79,8 @@ for the full model. In short:
 
 ## Language policy
 
-- All code, identifiers, comments, and docstrings: English.
-- Exception: preserve official Chilean regulatory terms/source literals only when
-  translation would alter meaning (rarely applies here — this repo has no regulatory
-  data of its own).
+Follow the root [language rule](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#shared-rules): English for code, identifiers, comments,
+and documentation (this repository has no regulatory data of its own).
 
 ## Code style
 
@@ -170,15 +168,9 @@ Quick reference:
 
 ## Versioning and operations
 
-- SemVer; Conventional Commits (English).
-- Never autonomously commit, push branches, create issues, or open PRs — requires
-  explicit user command.
-- **Post-push monitoring:** before pushing, inspect the target workflow and cancel older superseded runs for the same repository, branch, and workflow. Cancel only active runs (`queued`, `pending`, `in_progress`, or `waiting`) using the actual status field; never cancel completed runs or runs from another branch/workflow. Verify each cancellation before pushing, then monitor the new run by exact SHA/run ID with `gh run watch`. Manual deployment approval requires explicit user authorization.
-- **Network resilience:** if `gh`/GitHub is unreachable while monitoring (VPN/proxy
-  hiccups happen), retry a couple of times with a short wait, then stop — never loop
-  indefinitely, and never assume a push/cancel/approval-check succeeded just because
-  an earlier command in the same sequence did. Report the blocker to the user
-  explicitly and wait for them to fix connectivity or ask for a retry.
+Follow the root [shared rules](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#shared-rules) (SemVer, English Conventional Commits, no
+autonomous commit/push/PR/issue) and [GitHub and network operations](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#github-and-network-operations)
+(post-push monitoring and network resilience).
 
 ## Database
 
