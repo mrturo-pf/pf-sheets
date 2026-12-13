@@ -52,6 +52,23 @@ npx clasp pull      # bring down the real appsscript.json + current source, once
 > a tracked file. The `appsscript.json` checked into `src/` today is a placeholder;
 > reconcile it against the real manifest the first time you run `clasp pull`.
 
+### OAuth scopes
+
+`src/appsscript.json` declares its `oauthScopes` explicitly, so every deploy keeps the
+same grants instead of relying on Apps Script to infer them from the code (the
+dependency-injection style passes `DriveApp` and `UrlFetchApp` as arguments, which
+static inference can miss). Each scope maps to one service the macro uses:
+
+| Scope | Used by |
+| --- | --- |
+| `spreadsheets` | `SpreadsheetApp` (reading and writing the `VALUES` tab) |
+| `script.container.ui` | `SpreadsheetApp.getUi()` (the custom menu) |
+| `script.external_request` | `UrlFetchApp` (the export call and the Web App) |
+| `drive.readonly` | `DriveApp.getFileById` (reading the exported CSV) |
+
+Adding a scope later changes what the user must authorize: after a deploy that adds one,
+run any function once from the Apps Script editor and accept the new permission screen.
+
 ## Configure Script Properties (once, per Apps Script project)
 
 Open the project in the Apps Script web editor (Project Settings → Script Properties)
