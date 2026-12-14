@@ -67,7 +67,13 @@ static inference can miss). Each scope maps to one service the macro uses:
 | `drive.readonly` | `DriveApp.getFileById` (reading the exported CSV) |
 
 Adding a scope later changes what the user must authorize: after a deploy that adds one,
-run any function once from the Apps Script editor and accept the new permission screen.
+run `authorizeScopes` once from the Apps Script editor (pick it in the function list and
+press Run) and accept the permission screen. The same applies when the macro fails with
+"You do not have permission to call ...". `authorizeScopes` is versioned in
+`src/interfaces/index.js` because a deploy (`clasp push`) makes the project match `src/`, so
+a helper that exists only in the editor does not survive it. It sends nothing: it builds a
+request without issuing it, and it reads only the spreadsheet and Drive root folder names,
+which it does not log.
 
 ## Configure Script Properties (once, per Apps Script project)
 

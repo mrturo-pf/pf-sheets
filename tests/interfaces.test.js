@@ -13,6 +13,12 @@ describe("interfaces (pf-sheets)", () => {
     expect(typeof interfaces.onOpen).toBe("function");
     expect(typeof interfaces.updateExchangeRates).toBe("function");
   });
+
+  // authorizeScopes only touches SpreadsheetApp, UrlFetchApp and DriveApp so
+  // the consent screen appears; it is validated by running it in the editor.
+  it("exposes authorizeScopes as a function", () => {
+    expect(typeof interfaces.authorizeScopes).toBe("function");
+  });
 });
 
 // Same rationale as above, applied to the Web App entry points: doGet

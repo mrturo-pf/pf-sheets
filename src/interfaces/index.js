@@ -1,6 +1,6 @@
 /**
- * Entry points Apps Script calls: the bound macro (`updateExchangeRates`)
- * and the custom menu (`onOpen`). Kept thin — orchestration only,
+ * Entry points Apps Script calls: the bound macro (`updateExchangeRates`),
+ * the custom menu (`onOpen`) and the permission helper (`authorizeScopes`). Kept thin — orchestration only,
  * delegating computation to `domain/` and I/O to `infrastructure/`.
  *
  * This and `interfaces/webapp.js` are the only files allowed to reference
@@ -25,6 +25,28 @@ var VALUES_SHEET_NAME = "VALUES";
  */
 function onOpen() {
   SpreadsheetApp.getUi().createMenu("Rate Values").addItem("Update", "updateExchangeRates").addToUi();
+}
+
+/**
+ * Asks Apps Script for every permission the macro needs, so the consent
+ * screen can be accepted once from the editor (pick `authorizeScopes` in the
+ * function list and press Run). Run it after any deploy that changes the
+ * manifest scopes, and whenever the macro fails with "You do not have
+ * permission to call ...".
+ *
+ * It lives in the repository on purpose: the macro reaches `UrlFetchApp` and
+ * `DriveApp` through injected parameters, which scope inference can miss, and a
+ * deploy (`clasp push`) makes the project match `src/`, so a helper that exists
+ * only in the editor does not survive it.
+ * Each service is touched directly here, and nothing is sent or read:
+ * `getRequest` builds a request without issuing it, and only the name of the
+ * spreadsheet and of the Drive root folder is requested (never logged).
+ */
+function authorizeScopes() {
+  SpreadsheetApp.getActiveSpreadsheet().getName();
+  UrlFetchApp.getRequest("https://www.googleapis.com/");
+  DriveApp.getRootFolder().getName();
+  console.log("authorizeScopes: spreadsheet, external request and Drive access are authorized.");
 }
 
 /**
@@ -186,5 +208,5 @@ function updateExchangeRates() {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { onOpen: onOpen, updateExchangeRates: updateExchangeRates };
+  module.exports = { onOpen: onOpen, updateExchangeRates: updateExchangeRates, authorizeScopes: authorizeScopes };
 }
