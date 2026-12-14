@@ -35,6 +35,18 @@ the combined export instead of exchange rates directly.
      at the bottom.
 5. Shows one summary via `spreadsheet.toast(...)` covering the `VALUES` tab.
 
+## `authorizeScopes()`
+
+Entry point, implemented in `src/interfaces/`. It is not bound to the menu: run it by hand
+from the Apps Script editor (pick it in the function list and press Run) to grant the
+permissions the macro needs, after a deploy that changes the manifest scopes or when the
+macro fails with "You do not have permission to call ...". It touches `SpreadsheetApp`,
+`UrlFetchApp`, and `DriveApp` so the consent screen appears, sends no request (it builds
+one with `getRequest` without issuing it), and reads only the spreadsheet name and the Drive
+root folder name, which it does not log. On success it logs one line:
+`authorizeScopes: spreadsheet, external request and Drive access are authorized.` Scopes and
+their purpose: see [`getting-started.md`](getting-started.md#oauth-scopes).
+
 ## Row order
 
 Every sync rewrites the `VALUES` grid sorted with this priority:
