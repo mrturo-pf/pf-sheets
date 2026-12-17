@@ -189,6 +189,8 @@ function cacheRateValue(cacheService, cacheKey, value) {
   cacheService.getScriptCache().put(cacheKey, String(value), GET_CLP_CACHE_TTL_SECONDS);
 }
 
+// Else path only runs inside Apps Script; Jest always defines module.
+/* istanbul ignore else */
 if (typeof module !== "undefined") {
   module.exports = {
     getConfig: getConfig,

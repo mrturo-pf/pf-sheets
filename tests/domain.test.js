@@ -628,3 +628,20 @@ describe("classifyRangePair", () => {
     expect(classifyRangePair("USD", "2026-09-15")).toEqual({ code: "USD", date: "2026-09-15" });
   });
 });
+
+describe("compareSheetRows code ordering (same date)", () => {
+  const row = (code) => ["", code, "2026-01-15", "", "2026-01-15T00:00:00Z"];
+
+  it("orders by trimmed, case-insensitive code ascending when dates match", () => {
+    expect(compareSheetRows(row("eur"), row(" USD "), TZ)).toBe(-1);
+    expect(compareSheetRows(row("USD"), row("eur"), TZ)).toBe(1);
+  });
+});
+
+describe("buildValuesCsvRows with no rows at all", () => {
+  it("reports an incomplete header instead of throwing", () => {
+    const result = buildValuesCsvRows([]);
+    expect(result.isComplete).toBe(false);
+    expect(result.skippedRowNumbers).toEqual([]);
+  });
+});
