@@ -566,6 +566,8 @@ function classifyRangePair(rawCode, rawDate) {
   return { code: rawCode, date: rawDate };
 }
 
+// Else path only runs inside Apps Script; Jest always defines module.
+/* istanbul ignore else */
 if (typeof module !== "undefined") {
   module.exports = {
     normalizeDateKey: normalizeDateKey,

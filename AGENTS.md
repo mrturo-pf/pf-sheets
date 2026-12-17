@@ -38,10 +38,16 @@ Files under `src/` are pushed as-is into Apps Script by `clasp`, which has no
 `module`/`require`. Every file that needs to export something for Jest must guard it:
 
 ```js
+// Else path only runs inside Apps Script; Jest always defines module.
+/* istanbul ignore else */
 if (typeof module !== "undefined") {
   module.exports = { myFunction };
 }
 ```
+
+The `/* istanbul ignore else */` directive is required: Jest always defines `module`,
+so the else path only runs in Apps Script and would fail the 100% branch coverage bar
+for any new file that copies the snippet without it.
 
 `typeof module` never throws even when `module` doesn't exist (unlike a bare
 reference), so this line is a safe no-op inside the real Apps Script runtime and a

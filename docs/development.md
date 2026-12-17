@@ -25,7 +25,7 @@ dual-environment export guard every `src/` file must use.
 
 ### Coverage threshold
 
-`jest.config.js` enforces **100% statements/lines/functions and 90%+ branches** on
+`jest.config.js` enforces **100% statements/lines/functions and 100% branches** on
 `src/domain/` and `src/infrastructure/` (the two testable-in-isolation layers).
 `src/interfaces/` is excluded from the threshold on purpose — see the comment in
 `jest.config.js`. `npm run test:coverage` (or `make check`) fails the build if either
